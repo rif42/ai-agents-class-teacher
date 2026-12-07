@@ -1,0 +1,7 @@
+# Roster: one entry per line: <name><space><clone-url>
+# Lines starting with # and blank lines are skipped.
+# Real use: point at student fork URLs on GitHub, e.g.:
+# alice https://github.com/course-2026/student-alice.git
+# bob https://github.com/course-2026/student-bob.git
+# Private forks: embed a PAT in the URL (https://<PAT>@github.com/...).
+# The simulation generates its own roster with file:// URLs; keep this file example-only.

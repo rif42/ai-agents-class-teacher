@@ -1,0 +1,46 @@
+name: check-progress
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      day:
+        description: 'Day to check (e.g. day1)'
+        default: 'day1'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: progress-${{ inputs.day || 'day1' }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check student progress
+        env:
+          UPSTREAM: ${{ vars.UPSTREAM }}
+        run: |
+          DAY="${{ inputs.day || 'day1' }}"
+          bash scripts/check-progress.sh "$DAY"
+      - name: Commit progress
+        run: |
+          DAY="${{ inputs.day || 'day1' }}"
+          git add progress/
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "progress: $DAY $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
+      - name: Summary
+        run: |
+          DAY="${{ inputs.day || 'day1' }}"
+          cat "progress/$DAY.md" >> "$GITHUB_STEP_SUMMARY"
